@@ -72,13 +72,9 @@
         }
     }
 
-    protected override void Dispose(bool disposing)
+    public void Dispose()
     {
-        if (disposing)
-        {
-            ImageState.OnStateChanged -= StateHasChanged;
-            History.OnHistoryChanged -= StateHasChanged;
-        }
-        base.Dispose(disposing);
+        ImageState.OnStateChanged -= StateHasChanged;
+        History.OnHistoryChanged -= StateHasChanged;
     }
 }

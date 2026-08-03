@@ -65,13 +65,9 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    protected override void Dispose(bool disposing)
+    public void Dispose()
     {
-        if (disposing)
-        {
-            ImageState.OnStateChanged -= async () => await OnImageStateChanged();
-        }
-        base.Dispose(disposing);
+        ImageState.OnStateChanged -= async () => await OnImageStateChanged();
     }
 
     private async Task HandleCropMouseDown(MouseEventArgs e)

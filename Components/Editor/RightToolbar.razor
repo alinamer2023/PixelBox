@@ -33,12 +33,8 @@
         ImageState.SetActiveTab(tab);
     }
 
-    protected override void Dispose(bool disposing)
+    public void Dispose()
     {
-        if (disposing)
-        {
-            ImageState.OnStateChanged -= StateHasChanged;
-        }
-        base.Dispose(disposing);
+        ImageState.OnStateChanged -= StateHasChanged;
     }
 }

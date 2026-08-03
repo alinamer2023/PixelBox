@@ -1,12 +1,20 @@
-```
-# Build outputs
-bin/
+```gitignore
+# Build artifacts
 obj/
-out/
+bin/
+dist/
+publish/
 
 # Dependencies
 node_modules/
 packages/
+
+# IDE files
+.vscode/
+.idea/
+*.userprefs
+*.suo
+*.user
 
 # Logs
 *.log
@@ -16,50 +24,11 @@ packages/
 .env.local
 *.env.*
 
-# Editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# OS generated files
+# OS files
 .DS_Store
 Thumbs.db
 
-# Coverage reports
+# Testing
+TestResults/
 coverage/
-htmlcov/
-*.coverage
-
-# Distribution artifacts
-dist/
-build/
-target/
-
-# Python specific
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-.Python
-env/
-venv/
-.venv/
-pip-log.txt
-pip-delete-this-directory.txt
-.tox/
-.coverage
-.nox/
-
-# Compiled assets
-wwwroot/dist/
-wwwroot/build/
-
-# Temporary files
-*.tmp
-*.temp
-*.bak
-
-# Browser-sync
-.browser-sync*
 ```
