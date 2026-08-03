@@ -1,5 +1,6 @@
 @inject IImageStateService ImageState
 @inject ICommandHistoryManager History
+@inject IJSRuntime JS
 @using Microsoft.AspNetCore.Components.Forms
 
 <div class="pb-dropzone @(isDragActive ? "drag-active" : "")"
@@ -41,19 +42,40 @@
             string base64 = Convert.ToBase64String(buffer);
             string dataUrl = $"data:{file.ContentType};base64,{base64}";
 
+            // استخراج أبعاد الصورة الحقيقية باستخدام JavaScript
+            var dimensions = await GetImageDimensions(dataUrl);
+            
             var imageMetadata = new ImageMetadata
             {
                 FileName = file.Name,
                 FileType = file.ContentType,
                 FileSizeBytes = file.Size,
-                OriginalWidth = 1024,
-                OriginalHeight = 768,
+                OriginalWidth = dimensions.Width,
+                OriginalHeight = dimensions.Height,
                 DataUrl = dataUrl
             };
 
             ImageState.SetActiveImage(imageMetadata);
             await History.RegisterSnapshotAsync(dataUrl);
             await OnImageLoaded.InvokeAsync();
+        }
+    }
+
+    private async Task<(int Width, int Height)> GetImageDimensions(string dataUrl)
+    {
+        try
+        {
+            var result = await JS.InvokeAsync<int[]>("PixelBoxCanvas.getImageDimensions", dataUrl);
+            if (result != null && result.Length == 2)
+            {
+                return (result[0], result[1]);
+            }
+            return (1024, 768);
+        }
+        catch
+        {
+            // قيم افتراضية في حالة فشل الاستخراج
+            return (1024, 768);
         }
     }
 }

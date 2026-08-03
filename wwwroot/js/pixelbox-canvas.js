@@ -215,6 +215,15 @@ window.PixelBoxCanvas = {
         });
     },
 
+    getImageDimensions: function(dataUrl) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve([img.naturalWidth, img.naturalHeight]);
+            img.onerror = () => resolve([1024, 768]);
+            img.src = dataUrl;
+        });
+    },
+
     exportImage: function (canvasId, fileName, format, quality) {
         const img = this.images[canvasId];
         if (!img) return;
