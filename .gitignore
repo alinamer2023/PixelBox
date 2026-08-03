@@ -1,34 +1,57 @@
-```gitignore
+```
 # Build artifacts
-obj/
 bin/
-dist/
-publish/
+obj/
+*.dll
+*.exe
+*.pdb
+*.runtimeconfig.dev.json
 
 # Dependencies
 node_modules/
 packages/
 
-# IDE files
-.vscode/
-.idea/
-*.userprefs
-*.suo
-*.user
-
 # Logs
 *.log
 
-# Environment
+# User-specific files
+.vs/
+.vscode/
+*.userprefs
+*.userosscache
+*.suo
+*.user
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.cachefile
+*.VC.db
+*.VC.VC.opendb
+
+# Environment specific settings
 .env
 .env.local
 *.env.*
 
-# OS files
+# OS generated files
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Icon?
+desktop.ini
 
 # Testing
 TestResults/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Coverage
 coverage/
+htmlcov/
+.coverage
 ```

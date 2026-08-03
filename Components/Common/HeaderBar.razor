@@ -76,5 +76,6 @@
     {
         ImageState.OnStateChanged -= StateHasChanged;
         History.OnHistoryChanged -= StateHasChanged;
+        GC.SuppressFinalize(this);
     }
 }

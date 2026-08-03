@@ -32,10 +32,12 @@
     private double _dragStartY = 0;
     private double _initialCropX = 0;
     private double _initialCropY = 0;
+    private Func<Task>? _onStateChangedHandler;
 
     protected override void OnInitialized()
     {
-        ImageState.OnStateChanged += async () => await OnImageStateChanged();
+        _onStateChangedHandler = async () => await OnImageStateChanged();
+        ImageState.OnStateChanged += _onStateChangedHandler;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -67,7 +69,11 @@
 
     public void Dispose()
     {
-        ImageState.OnStateChanged -= async () => await OnImageStateChanged();
+        if (_onStateChangedHandler != null)
+        {
+            ImageState.OnStateChanged -= _onStateChangedHandler;
+        }
+        GC.SuppressFinalize(this);
     }
 
     private async Task HandleCropMouseDown(MouseEventArgs e)
