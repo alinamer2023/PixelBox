@@ -35,7 +35,7 @@
 
     protected override void OnInitialized()
     {
-        ImageState.OnStateChanged += OnImageStateChanged;
+        ImageState.OnStateChanged += async () => await OnImageStateChanged();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -65,9 +65,13 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    public void Dispose()
+    protected override void Dispose(bool disposing)
     {
-        ImageState.OnStateChanged -= OnImageStateChanged;
+        if (disposing)
+        {
+            ImageState.OnStateChanged -= async () => await OnImageStateChanged();
+        }
+        base.Dispose(disposing);
     }
 
     private async Task HandleCropMouseDown(MouseEventArgs e)

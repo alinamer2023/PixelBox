@@ -1,13 +1,8 @@
 ```
-# Build artifacts
-obj/
+# Build outputs
 bin/
-dist/
-build/
-*.dll
-*.exe
-*.pdb
-*.nupkg
+obj/
+out/
 
 # Dependencies
 node_modules/
@@ -21,16 +16,50 @@ packages/
 .env.local
 *.env.*
 
-# Editors
+# Editor files
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# OS
+# OS generated files
 .DS_Store
 Thumbs.db
 
-# Testing
-TestResults/
+# Coverage reports
+coverage/
+htmlcov/
+*.coverage
+
+# Distribution artifacts
+dist/
+build/
+target/
+
+# Python specific
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.nox/
+
+# Compiled assets
+wwwroot/dist/
+wwwroot/build/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Browser-sync
+.browser-sync*
 ```
