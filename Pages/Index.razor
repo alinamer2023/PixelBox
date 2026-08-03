@@ -1,0 +1,38 @@
+@page "/"
+@inject IImageStateService ImageState
+@inject NavigationManager Navigation
+
+@if (ImageState.HasImage)
+{
+    <Editor />
+}
+else
+{
+    <HeaderBar />
+
+    <main class="pb-landing">
+        <h1 class="pb-hero-title">احترافية التعديل، مباشرة في متصفحك</h1>
+        <p class="pb-hero-sub">
+            محرر صور سريع، آمن، ولا يتطلب أي تثبيت. جميع عمليات المعالجة تتم محلياً على جهازك لضمان الخصوصية التامة.
+        </p>
+
+        <DropZone OnImageLoaded="NavigateToEditor" />
+    </main>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        ImageState.OnStateChanged += StateHasChanged;
+    }
+
+    private void NavigateToEditor()
+    {
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        ImageState.OnStateChanged -= StateHasChanged;
+    }
+}

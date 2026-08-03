@@ -1,0 +1,102 @@
+@inject IImageStateService ImageState
+@inject CanvasInterop Canvas
+
+<div class="pb-viewport" @onmousemove="OnMouseMove" @onmouseup="OnMouseUp">
+    <canvas id="editor-canvas" class="pb-canvas-element"></canvas>
+
+    @if (ImageState.ActiveTab == EditorTab.Transform || ImageState.Crop.IsActive)
+    {
+        <div class="pb-crop-box-overlay"
+             style="top: @(ImageState.Crop.YPercent)%; left: @(ImageState.Crop.XPercent)%; width: @(ImageState.Crop.WidthPercent)%; height: @(ImageState.Crop.HeightPercent)%;"
+             @onmousedown="OnCropMouseDown">
+            
+            <div class="pb-crop-grid-v1"></div>
+            <div class="pb-crop-grid-v2"></div>
+            <div class="pb-crop-grid-h1"></div>
+            <div class="pb-crop-grid-h2"></div>
+
+            <div class="pb-crop-handle pb-handle-tl"></div>
+            <div class="pb-crop-handle pb-handle-tr"></div>
+            <div class="pb-crop-handle pb-handle-bl"></div>
+            <div class="pb-crop-handle pb-handle-br"></div>
+        </div>
+
+        <FloatingCropBar />
+    }
+</div>
+
+@code {
+    private string _lastLoadedDataUrl = string.Empty;
+    private bool _isDraggingCrop = false;
+    private double _dragStartX = 0;
+    private double _dragStartY = 0;
+    private double _initialCropX = 0;
+    private double _initialCropY = 0;
+
+    protected override void OnInitialized()
+    {
+        ImageState.OnStateChanged += OnImageStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Canvas.InitCanvasAsync("editor-canvas");
+            if (ImageState.HasImage && ImageState.ActiveImage != null)
+            {
+                _lastLoadedDataUrl = ImageState.ActiveImage.DataUrl;
+                await Canvas.LoadImageAsync("editor-canvas", ImageState.ActiveImage.DataUrl);
+            }
+        }
+    }
+
+    private async void OnImageStateChanged()
+    {
+        if (ImageState.HasImage && ImageState.ActiveImage != null)
+        {
+            if (_lastLoadedDataUrl != ImageState.ActiveImage.DataUrl)
+            {
+                _lastLoadedDataUrl = ImageState.ActiveImage.DataUrl;
+                await Canvas.LoadImageAsync("editor-canvas", ImageState.ActiveImage.DataUrl);
+            }
+            await Canvas.RenderAsync("editor-canvas", ImageState.Transform, ImageState.Color, ImageState.ZoomLevel);
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void OnCropMouseDown(MouseEventArgs e)
+    {
+        _isDraggingCrop = true;
+        _dragStartX = e.ClientX;
+        _dragStartY = e.ClientY;
+        _initialCropX = ImageState.Crop.XPercent;
+        _initialCropY = ImageState.Crop.YPercent;
+    }
+
+    private void OnMouseMove(MouseEventArgs e)
+    {
+        if (!_isDraggingCrop) return;
+
+        double deltaXPercent = ((e.ClientX - _dragStartX) / 600.0) * 100.0;
+        double deltaYPercent = ((e.ClientY - _dragStartY) / 450.0) * 100.0;
+
+        double newX = Math.Clamp(_initialCropX + deltaXPercent, 0, 100 - ImageState.Crop.WidthPercent);
+        double newY = Math.Clamp(_initialCropY + deltaYPercent, 0, 100 - ImageState.Crop.HeightPercent);
+
+        ImageState.UpdateCrop(c => {
+            c.XPercent = newX;
+            c.YPercent = newY;
+        });
+    }
+
+    private void OnMouseUp()
+    {
+        _isDraggingCrop = false;
+    }
+
+    public void Dispose()
+    {
+        ImageState.OnStateChanged -= OnImageStateChanged;
+    }
+}

@@ -1,0 +1,38 @@
+@inject IImageStateService ImageState
+
+<div class="pb-input-group">
+    <div class="pb-label">الفلاتر المتاحة</div>
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.None ? "active" : "")" @onclick="() => SelectFilter(FilterType.None)">
+            عادي
+        </button>
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.AutoEnhance ? "active" : "")" @onclick="() => SelectFilter(FilterType.AutoEnhance)">
+            تلقائي ✨
+        </button>
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.Grayscale ? "active" : "")" @onclick="() => SelectFilter(FilterType.Grayscale)">
+            رمادي
+        </button>
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.Sepia ? "active" : "")" @onclick="() => SelectFilter(FilterType.Sepia)">
+            سيبيا
+        </button>
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.Vintage ? "active" : "")" @onclick="() => SelectFilter(FilterType.Vintage)">
+            كلاسيكي
+        </button>
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.Cool ? "active" : "")" @onclick="() => SelectFilter(FilterType.Cool)">
+            بارد
+        </button>
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.Warm ? "active" : "")" @onclick="() => SelectFilter(FilterType.Warm)">
+            دافئ
+        </button>
+        <button class="pb-field-box @(ImageState.Color.ActiveFilter == FilterType.HighContrast ? "active" : "")" @onclick="() => SelectFilter(FilterType.HighContrast)">
+            تباين عالٍ
+        </button>
+    </div>
+</div>
+
+@code {
+    private void SelectFilter(FilterType filter)
+    {
+        ImageState.UpdateColor(c => c.ActiveFilter = filter);
+    }
+}

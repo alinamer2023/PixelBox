@@ -1,0 +1,29 @@
+@page "/quick-tools"
+@inject NavigationManager Navigation
+@inject IImageStateService ImageState
+
+<HeaderBar />
+
+<main class="pb-quick-tools" style="padding-top: 3rem;">
+    <h2 class="pb-section-title">أدوات سريعة</h2>
+    
+    <div class="pb-tools-grid">
+        <ToolCard Icon="🖼️" Title="تغيير الحجم دفعة واحدة" Description="تغيير حجم عدة صور في وقت واحد بسهولة واحترافية." OnClick="GoHome" />
+        <ToolCard Icon="🔄" Title="محول الصيغ" Description="تحويل الصور بين الصيغ المختلفة مثل PNG و JPG و WEBP." OnClick="GoHome" />
+        <ToolCard Icon="⤓" Title="ضغط فوري" Description="تقليل حجم الملفات بشكل كبير دون التأثير على الجودة." OnClick="GoHome" />
+        <ToolCard Icon="✨" Title="تصفية تلقائية" Description="تطبيق فلاتر تلقائية لتحسين جودة الصور بنقرة واحدة." OnClick="GoHome" />
+    </div>
+
+    <div style="margin-top: 3rem; text-align: center;">
+        <button class="pb-btn-primary" @onclick="GoHome">
+            العودة إلى الصفحة الرئيسية
+        </button>
+    </div>
+</main>
+
+@code {
+    private void GoHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

@@ -1,0 +1,96 @@
+@inject IImageStateService ImageState
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>السطوع</span>
+        <span>@ImageState.Color.Brightness%</span>
+    </div>
+    <input type="range" class="pb-slider" min="-100" max="100" value="@ImageState.Color.Brightness" @oninput="OnBrightnessInput" />
+</div>
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>التباين</span>
+        <span>@ImageState.Color.Contrast%</span>
+    </div>
+    <input type="range" class="pb-slider" min="-100" max="100" value="@ImageState.Color.Contrast" @oninput="OnContrastInput" />
+</div>
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>الإشباع</span>
+        <span>@ImageState.Color.Saturation%</span>
+    </div>
+    <input type="range" class="pb-slider" min="-100" max="100" value="@ImageState.Color.Saturation" @oninput="OnSaturationInput" />
+</div>
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>التعريض</span>
+        <span>@ImageState.Color.Exposure%</span>
+    </div>
+    <input type="range" class="pb-slider" min="-100" max="100" value="@ImageState.Color.Exposure" @oninput="OnExposureInput" />
+</div>
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>تدرج اللون</span>
+        <span>@ImageState.Color.HueRotate°</span>
+    </div>
+    <input type="range" class="pb-slider" min="0" max="360" value="@ImageState.Color.HueRotate" @oninput="OnHueInput" />
+</div>
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>الضبابية</span>
+        <span>@ImageState.Color.Blur px</span>
+    </div>
+    <input type="range" class="pb-slider" min="0" max="20" value="@ImageState.Color.Blur" @oninput="OnBlurInput" />
+</div>
+
+<button class="pb-btn-primary" style="margin-top: 1rem; width: 100%;" @onclick="ResetColors">
+    إعادة ضبط الألوان
+</button>
+
+@code {
+    private void OnBrightnessInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateColor(c => c.Brightness = val);
+    }
+
+    private void OnContrastInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateColor(c => c.Contrast = val);
+    }
+
+    private void OnSaturationInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateColor(c => c.Saturation = val);
+    }
+
+    private void OnExposureInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateColor(c => c.Exposure = val);
+    }
+
+    private void OnHueInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateColor(c => c.HueRotate = val);
+    }
+
+    private void OnBlurInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateColor(c => c.Blur = val);
+    }
+
+    private void ResetColors()
+    {
+        ImageState.UpdateColor(c => c.Reset());
+    }
+}

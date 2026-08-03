@@ -1,0 +1,12 @@
+<div class="pb-card" @onclick="OnClick">
+    <div class="pb-card-icon">@Icon</div>
+    <div class="pb-card-title">@Title</div>
+    <div class="pb-card-desc">@Description</div>
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "🖼️";
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Description { get; set; } = string.Empty;
+    [Parameter] public EventCallback OnClick { get; set; }
+}

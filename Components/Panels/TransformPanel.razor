@@ -1,0 +1,109 @@
+@inject IImageStateService ImageState
+
+<div class="pb-input-group">
+    <div class="pb-label">الموقع</div>
+    <div class="pb-input-row">
+        <div class="pb-field-box">
+            <span>Y</span>
+            <input type="number" value="@ImageState.Transform.Y" @onchange="OnYChanged" />
+        </div>
+        <div class="pb-field-box">
+            <span>X</span>
+            <input type="number" value="@ImageState.Transform.X" @onchange="OnXChanged" />
+        </div>
+    </div>
+</div>
+
+<div class="pb-input-group">
+    <div class="pb-label">الحجم</div>
+    <div class="pb-input-row">
+        <div class="pb-field-box">
+            <span>H</span>
+            <input type="number" value="@ImageState.Transform.Height" @onchange="OnHeightChanged" />
+        </div>
+        <button class="pb-icon-btn" title="قفل النسبة" @onclick="ToggleLock">
+            🔗
+        </button>
+        <div class="pb-field-box">
+            <span>W</span>
+            <input type="number" value="@ImageState.Transform.Width" @onchange="OnWidthChanged" />
+        </div>
+    </div>
+</div>
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>الدوران</span>
+        <span>@ImageState.Transform.RotationDegrees°</span>
+    </div>
+    <input type="range" class="pb-slider" min="0" max="360" value="@ImageState.Transform.RotationDegrees" @oninput="OnRotationInput" />
+</div>
+
+<div class="pb-slider-container">
+    <div class="pb-slider-header">
+        <span>الشفافية</span>
+        <span>@ImageState.Transform.Opacity%</span>
+    </div>
+    <input type="range" class="pb-slider" min="0" max="100" value="@ImageState.Transform.Opacity" @oninput="OnOpacityInput" />
+</div>
+
+@code {
+    private void OnXChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateTransform(t => t.X = val);
+    }
+
+    private void OnYChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateTransform(t => t.Y = val);
+    }
+
+    private void OnWidthChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int newW))
+        {
+            ImageState.UpdateTransform(t => {
+                if (t.LockAspectRatio && t.Width > 0)
+                {
+                    double ratio = (double)t.Height / t.Width;
+                    t.Height = (int)(newW * ratio);
+                }
+                t.Width = newW;
+            });
+        }
+    }
+
+    private void OnHeightChanged(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int newH))
+        {
+            ImageState.UpdateTransform(t => {
+                if (t.LockAspectRatio && t.Height > 0)
+                {
+                    double ratio = (double)t.Width / t.Height;
+                    t.Width = (int)(newH * ratio);
+                }
+                t.Height = newH;
+            });
+        }
+    }
+
+    private void ToggleLock()
+    {
+        ImageState.UpdateTransform(t => t.LockAspectRatio = !t.LockAspectRatio);
+    }
+
+    private void OnRotationInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateTransform(t => t.RotationDegrees = val);
+    }
+
+    private void OnOpacityInput(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out int val))
+            ImageState.UpdateTransform(t => t.Opacity = val);
+    }
+}

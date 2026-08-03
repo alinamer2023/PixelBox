@@ -1,0 +1,40 @@
+@inject IImageStateService ImageState
+
+<div class="pb-right-toolbar">
+    <button class="pb-tab-btn" title="الرئيسية" @onclick="() => SelectTab(EditorTab.Edit)">
+        <span style="font-size: 1.2rem;">🖼️</span>
+    </button>
+    <button class="pb-tab-btn @(ImageState.ActiveTab == EditorTab.Edit ? "active" : "")" @onclick="() => SelectTab(EditorTab.Edit)">
+        <span style="font-size: 1.1rem;">✏️</span>
+        <span>تعديل</span>
+    </button>
+    <button class="pb-tab-btn @(ImageState.ActiveTab == EditorTab.Transform ? "active" : "")" @onclick="() => SelectTab(EditorTab.Transform)">
+        <span style="font-size: 1.1rem;">🔄</span>
+        <span>تحويل</span>
+    </button>
+    <button class="pb-tab-btn @(ImageState.ActiveTab == EditorTab.Filter ? "active" : "")" @onclick="() => SelectTab(EditorTab.Filter)">
+        <span style="font-size: 1.1rem;">📑</span>
+        <span>فلتر</span>
+    </button>
+    <button class="pb-tab-btn @(ImageState.ActiveTab == EditorTab.Colors ? "active" : "")" @onclick="() => SelectTab(EditorTab.Colors)">
+        <span style="font-size: 1.1rem;">🎨</span>
+        <span>ألوان</span>
+    </button>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ImageState.OnStateChanged += StateHasChanged;
+    }
+
+    private void SelectTab(EditorTab tab)
+    {
+        ImageState.SetActiveTab(tab);
+    }
+
+    public void Dispose()
+    {
+        ImageState.OnStateChanged -= StateHasChanged;
+    }
+}

@@ -1,0 +1,59 @@
+@inject IImageStateService ImageState
+@inject ICommandHistoryManager History
+@using Microsoft.AspNetCore.Components.Forms
+
+<div class="pb-dropzone @(isDragActive ? "drag-active" : "")"
+     @ondragenter="OnDragEnter"
+     @ondragleave="OnDragLeave"
+     @ondragover:preventDefault>
+    <InputFile OnChange="OnInputFileChange" accept="image/png, image/jpeg, image/webp" style="position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer;" />
+    
+    <div class="pb-upload-icon-circle">
+        📤
+    </div>
+
+    <div class="pb-drop-title">اسحب وأفلت الصورة هنا</div>
+    <div class="pb-drop-sub">أو انقر لتصفح الملفات</div>
+
+    <div class="pb-pills">
+        <span class="pb-pill">WEBP</span>
+        <span class="pb-pill">JPG</span>
+        <span class="pb-pill">PNG</span>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnImageLoaded { get; set; }
+    private bool isDragActive = false;
+
+    private void OnDragEnter() => isDragActive = true;
+    private void OnDragLeave() => isDragActive = false;
+
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        isDragActive = false;
+        var file = e.File;
+        if (file != null)
+        {
+            var buffer = new byte[file.Size];
+            using var stream = file.OpenReadStream(maxAllowedSize: 20 * 1024 * 1024);
+            await stream.ReadAsync(buffer);
+            string base64 = Convert.ToBase64String(buffer);
+            string dataUrl = $"data:{file.ContentType};base64,{base64}";
+
+            var imageMetadata = new ImageMetadata
+            {
+                FileName = file.Name,
+                FileType = file.ContentType,
+                FileSizeBytes = file.Size,
+                OriginalWidth = 1024,
+                OriginalHeight = 768,
+                DataUrl = dataUrl
+            };
+
+            ImageState.SetActiveImage(imageMetadata);
+            await History.RegisterSnapshotAsync(dataUrl);
+            await OnImageLoaded.InvokeAsync();
+        }
+    }
+}

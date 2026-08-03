@@ -1,0 +1,22 @@
+@page "/editor"
+@inject IImageStateService ImageState
+
+<HeaderBar />
+
+<div class="pb-editor-layout">
+    <LeftControlPanel />
+    <CanvasWorkspace />
+    <RightToolbar />
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ImageState.OnStateChanged += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        ImageState.OnStateChanged -= StateHasChanged;
+    }
+}

@@ -1,0 +1,80 @@
+@inject IImageStateService ImageState
+@inject ICommandHistoryManager History
+@inject IExportService ExportService
+@inject CanvasInterop Canvas
+
+<header class="pb-header">
+    <div class="pb-logo">PixelBox</div>
+
+    <div class="pb-header-tools">
+        @if (ImageState.HasImage)
+        {
+            <button class="pb-icon-btn" title="تكبير / تصغير" @onclick="ToggleZoom">
+                🔍
+            </button>
+            <button class="pb-icon-btn" title="تراجع" disabled="@(!History.CanUndo)" @onclick="Undo">
+                ↶
+            </button>
+            <button class="pb-icon-btn" title="إعادة" disabled="@(!History.CanRedo)" @onclick="Redo">
+                ↷
+            </button>
+        }
+    </div>
+
+    <div>
+        @if (ImageState.HasImage)
+        {
+            <button class="pb-btn-primary" @onclick="Export">Export</button>
+        }
+    </div>
+</header>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ImageState.OnStateChanged += StateHasChanged;
+        History.OnHistoryChanged += StateHasChanged;
+    }
+
+    private void ToggleZoom()
+    {
+        double nextZoom = ImageState.ZoomLevel == 1.0 ? 1.5 : 1.0;
+        ImageState.SetZoom(nextZoom);
+    }
+
+    private async Task Undo()
+    {
+        string? snapshot = await History.UndoAsync();
+        if (snapshot != null && ImageState.ActiveImage != null)
+        {
+            ImageState.ActiveImage.DataUrl = snapshot;
+            await Canvas.LoadImageAsync("editor-canvas", snapshot);
+            ImageState.NotifyStateChanged();
+        }
+    }
+
+    private async Task Redo()
+    {
+        string? snapshot = await History.RedoAsync();
+        if (snapshot != null && ImageState.ActiveImage != null)
+        {
+            ImageState.ActiveImage.DataUrl = snapshot;
+            await Canvas.LoadImageAsync("editor-canvas", snapshot);
+            ImageState.NotifyStateChanged();
+        }
+    }
+
+    private async Task Export()
+    {
+        if (ImageState.ActiveImage != null)
+        {
+            await ExportService.ExportImageAsync("editor-canvas", ImageState.ActiveImage.FileName, ImageState.ActiveImage.FileType, 0.92);
+        }
+    }
+
+    public void Dispose()
+    {
+        ImageState.OnStateChanged -= StateHasChanged;
+        History.OnHistoryChanged -= StateHasChanged;
+    }
+}

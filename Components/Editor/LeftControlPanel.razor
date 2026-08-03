@@ -1,0 +1,47 @@
+@inject IImageStateService ImageState
+
+<div class="pb-left-panel">
+    <div class="pb-panel-header">
+        <span>@GetTitle()</span>
+        <span style="font-size: 0.9rem; cursor: pointer; color: var(--pb-text-muted);">...</span>
+    </div>
+
+    @switch (ImageState.ActiveTab)
+    {
+        case EditorTab.Transform:
+            <TransformPanel />
+            break;
+        case EditorTab.Filter:
+            <FilterPanel />
+            break;
+        case EditorTab.Colors:
+            <ColorPanel />
+            break;
+        default:
+            <TransformPanel />
+            break;
+    }
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ImageState.OnStateChanged += StateHasChanged;
+    }
+
+    private string GetTitle()
+    {
+        return ImageState.ActiveTab switch
+        {
+            EditorTab.Transform => "تحويل",
+            EditorTab.Filter => "فلتر",
+            EditorTab.Colors => "ألوان",
+            _ => "تعديل"
+        };
+    }
+
+    public void Dispose()
+    {
+        ImageState.OnStateChanged -= StateHasChanged;
+    }
+}
