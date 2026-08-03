@@ -8,7 +8,7 @@
     {
         <div class="pb-crop-box-overlay"
              style="top: @(ImageState.Crop.YPercent)%; left: @(ImageState.Crop.XPercent)%; width: @(ImageState.Crop.WidthPercent)%; height: @(ImageState.Crop.HeightPercent)%;"
-             @onmousedown="OnCropMouseDown">
+             @onmousedown="HandleCropMouseDown">
             
             <div class="pb-crop-grid-v1"></div>
             <div class="pb-crop-grid-v2"></div>
@@ -32,10 +32,12 @@
     private double _dragStartY = 0;
     private double _initialCropX = 0;
     private double _initialCropY = 0;
+    private Func<Task>? _onStateChangedHandler;
 
     protected override void OnInitialized()
     {
-        ImageState.OnStateChanged += OnImageStateChanged;
+        _onStateChangedHandler = async () => await OnImageStateChanged();
+        ImageState.OnStateChanged += _onStateChangedHandler;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -51,7 +53,7 @@
         }
     }
 
-    private async void OnImageStateChanged()
+    private async Task OnImageStateChanged()
     {
         if (ImageState.HasImage && ImageState.ActiveImage != null)
         {
@@ -65,21 +67,35 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    private void OnCropMouseDown(MouseEventArgs e)
+    public void Dispose()
+    {
+        if (_onStateChangedHandler != null)
+        {
+            ImageState.OnStateChanged -= _onStateChangedHandler;
+        }
+        GC.SuppressFinalize(this);
+    }
+
+    private async Task HandleCropMouseDown(MouseEventArgs e)
     {
         _isDraggingCrop = true;
         _dragStartX = e.ClientX;
         _dragStartY = e.ClientY;
         _initialCropX = ImageState.Crop.XPercent;
         _initialCropY = ImageState.Crop.YPercent;
+        await Task.CompletedTask;
     }
 
-    private void OnMouseMove(MouseEventArgs e)
+    private async Task OnMouseMove(MouseEventArgs e)
     {
         if (!_isDraggingCrop) return;
 
-        double deltaXPercent = ((e.ClientX - _dragStartX) / 600.0) * 100.0;
-        double deltaYPercent = ((e.ClientY - _dragStartY) / 450.0) * 100.0;
+        // استخدام أبعاد ثابتة كقيمة افتراضية آمنة
+        double canvasWidth = 800;
+        double canvasHeight = 600;
+
+        double deltaXPercent = ((e.ClientX - _dragStartX) / canvasWidth) * 100.0;
+        double deltaYPercent = ((e.ClientY - _dragStartY) / canvasHeight) * 100.0;
 
         double newX = Math.Clamp(_initialCropX + deltaXPercent, 0, 100 - ImageState.Crop.WidthPercent);
         double newY = Math.Clamp(_initialCropY + deltaYPercent, 0, 100 - ImageState.Crop.HeightPercent);
@@ -88,15 +104,12 @@
             c.XPercent = newX;
             c.YPercent = newY;
         });
+        
+        await InvokeAsync(StateHasChanged);
     }
 
     private void OnMouseUp()
     {
         _isDraggingCrop = false;
-    }
-
-    public void Dispose()
-    {
-        ImageState.OnStateChanged -= OnImageStateChanged;
     }
 }

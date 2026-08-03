@@ -43,5 +43,6 @@
     public void Dispose()
     {
         ImageState.OnStateChanged -= StateHasChanged;
+        GC.SuppressFinalize(this);
     }
 }
